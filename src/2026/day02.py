@@ -1,7 +1,7 @@
 from itertools import product
 from pathlib import Path
 
-f = open(Path(__file__).parent / ".input/day02")  # pyright: ignore[reportCallIssue]
+f = open(Path(__file__).parent / ".input/day02_max")  # pyright: ignore[reportCallIssue]
 data = f.read().strip()
 f.close()
 
