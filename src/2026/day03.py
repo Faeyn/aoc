@@ -1,3 +1,4 @@
+from itertools import product
 from pathlib import Path
 
 f = open(Path(__file__).parent / ".input/day03")  # pyright: ignore[reportCallIssue]
@@ -8,26 +9,28 @@ w = len(data[0])
 h = len(data)
 
 
-part1 = 0
-
 trees_loc = []
 for r_i in range(w):
     for c_i in range(h):
         if data[r_i][c_i] == "#":
             trees_loc.append((r_i, c_i))
 
+
+part1 = 0
 for r, c in trees_loc:
-    for r_n in range(r + 1, h):
-        if data[r_n][c] == "#":
-            offset = r_n - r
+    for offset_r, offset_c in zip(range(1, h - r), range(1, w - c)):
+        offset_max = max(offset_r, offset_c)
 
-            if c + offset >= w:
-                continue
+        if (
+            data[r + offset_max][c + offset_max] == "#"
+            and data[r][c + offset_max] == "#"
+            and data[r + offset_max][c] == "#"
+        ):
+            part1 += 1
 
-            if data[r][c + offset] == "#" and data[r_n][c + offset] == "#":
-                part1 += 1
 
-print(part1)
+print("Part1", part1, 336)
+
 part2 = 0
 for r, c in trees_loc:
     for r_n in range(r + 1, h):
@@ -49,4 +52,5 @@ for r, c in trees_loc:
                     and data[r_n + offset_c][c_n - offset_r] == "#"
                 ):
                     part2 += 1
-print(part2)
+
+print("Part2", part2, 1548)
