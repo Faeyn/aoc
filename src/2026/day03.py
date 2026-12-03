@@ -33,24 +33,37 @@ print("Part1", part1, 336)
 
 part2 = 0
 for r, c in trees_loc:
-    for r_n in range(r + 1, h):
-        for c_n in range(c, w):
-            if data[r_n][c_n] == "#":
-                offset_r = r_n - r
-                offset_c = c_n - c
+    for offset_r, offset_c in product(range(0, h - r), range(1, w - c)):
+        if c - offset_r >= 0 or r + offset_r + offset_c < h:
+            continue
 
-                if (
-                    r + offset_c >= h
-                    or r_n + offset_c >= h
-                    or c - offset_r < 0
-                    or c_n - offset_r < 0
-                ):
-                    continue
+        if (
+            data[r + offset_r][c + offset_c] == "#"
+            and data[r + offset_c][c - offset_r] == "#"
+            and data[r + offset_c + offset_r][c - offset_r + offset_c] == "#"
+        ):
+            part2 += 1
 
-                if (
-                    data[r + offset_c][c - offset_r] == "#"
-                    and data[r_n + offset_c][c_n - offset_r] == "#"
-                ):
-                    part2 += 1
+
+# for r, c in trees_loc:
+#     for r_n in range(r + 1, h):
+#         for c_n in range(c, w):
+#             if data[r_n][c_n] == "#":
+#                 offset_r = r_n - r
+#                 offset_c = c_n - c
+
+#                 if (
+#                     r + offset_c >= h
+#                     or r_n + offset_c >= h
+#                     or c - offset_r < 0
+#                     or c_n - offset_r < 0
+#                 ):
+#                     continue
+
+#                 if (
+#                     data[r + offset_c][c - offset_r] == "#"
+#                     and data[r_n + offset_c][c_n - offset_r] == "#"
+#                 ):
+#                     part2 += 1
 
 print("Part2", part2, 1548)
