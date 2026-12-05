@@ -6,25 +6,13 @@ with open(Path(__file__).parent / ".input/day05") as f:  # pyright: ignore[repor
 
 print(data)
 
-
-def oct(s: str) -> str:
-    if s == "0":
-        return s
-    val = int(s)
-    output = ""
-    while val > 0:
-        val, r = divmod(val, 8)
-        output = str(r) + output
-    return output
-
-
 buttons = {
     "[0->7]": lambda x: x.replace("0", "7"),
     "[/2]": lambda x: str(int(x) // 2),
     "[1]": lambda x: "1" if x == "0" else x + "1",
     "[*8]": lambda x: str(int(x) * 8),
     "[1->9]": lambda x: x.replace("1", "9"),
-    "[oct]": oct,
+    "[oct]": lambda x: format(int(x), "o"),
     "[*7]": lambda x: str(int(x) * 7),
     "[bksp]": lambda x: x[:-1] if len(x) > 1 else "0",
     "[3]": lambda x: "3" if x == "0" else x + "3",
