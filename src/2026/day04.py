@@ -1,7 +1,9 @@
+from datetime import datetime
+from itertools import zip_longest
 from pathlib import Path
 
 
-def verify_bar(code, min_set):
+def verify_bar(code: str, min_set: int) -> bool:
     build = ["."] * min_set
     for idx, ch in enumerate(code):
         if ch == "?":
@@ -16,11 +18,11 @@ def verify_bar(code, min_set):
     return True
 
 
-def find_min_set(code):
+def find_min_set(code: str) -> int:
     for i in range(1, len(code) + 1):
         if verify_bar(code, i):
             return i
-    raise Exception("No solution found")
+    raise AssertionError("No solution found, there is always an solution")
 
 
 if __name__ == "__main__":
@@ -33,5 +35,8 @@ if __name__ == "__main__":
     for code in data:
         part1 += find_min_set(code)
 
-    print("Part1: ", part1)
-    print("Part2: ", find_min_set("".join(data)))
+    start_time = datetime.now()
+    print("Part1: ", part1, datetime.now() - start_time)
+
+    start_time = datetime.now()
+    print("Part2: ", find_min_set("".join(data)), datetime.now() - start_time)
