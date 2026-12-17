@@ -1,5 +1,6 @@
 import heapq
 import re
+from collections import defaultdict, deque
 from itertools import permutations
 from math import inf
 from pathlib import Path
@@ -66,18 +67,6 @@ def create_move(data):
     return move
 
 
-def weight(steps, pos, w):
-    remain = 0
-    for i, pos in enumerate(pos[::-1]):
-        _, c = pos
-        remain += w**i * (w - 1 - c)
-    return steps + remain
-
-
-def reached_end(pos, w):
-    return all(c == w - 1 for _, c in pos)
-
-
 def bfs_m(chart, start, end):
     w = len(chart[0])
     h = len(chart)
@@ -105,40 +94,6 @@ def bfs_m(chart, start, end):
     return maxsize
 
 
-# def bfs_r(chart, start, end, edge):
-#     w = len(chart[0])
-#     h = len(chart)
-
-#     q = [(0, start, lft)]
-#     visited = set()
-#     while q:
-#         step, (r, c), o = q.pop(0)
-#         room = chart[r][c]
-#         if (r, c) == end:
-#             dist = edges[room][(o, (0, 1))]
-#             return step + dist - 1  # Move to the next room
-
-#         for mv in mvs:
-#             rn, cn = r + mv[0], c + mv[1]
-
-#             if mv == o:
-#                 continue
-
-#             if not (0 <= rn < h) or not (0 <= cn < w):
-#                 continue
-
-#             dist = edge[room][(o, mv)]
-
-#             if dist == maxsize:
-#                 continue
-
-#             if (rn, cn) not in visited:
-#                 q.append((step + dist, (rn, cn), dir_inv[mv]))
-#                 visited.add((rn, cn))
-
-#     return maxsize
-
-
 def comp_edges(data):
     w = len(data["T"]["r"][0])
     h = len(data["T"]["r"])
@@ -149,42 +104,79 @@ def comp_edges(data):
 
     edges = {}
     for room_name, room_data in data.items():
-        edges[room_name] = {}
+        edges[room_name] = defaultdict(dict)
 
         for start, end in permutations(mvs, 2):
             steps = bfs_m(room_data["m"], entrances[start], entrances[end])
-            edges[room_name][(start, end)] = steps
+            if steps == maxsize:
+                continue
+            edges[room_name][start].update({end: steps})
 
     return edges
+
 
 def check_edge(chart, start, edges):
-    q =  [start]
-    while q
+    parent = {start: None}
+    exits = set()
+    best_move = {}
+    q = []
+    heapq.heappush(q, (0, start, lft))
+    while q:
+        weight, (r, c), o = heapq.heappop(q)
+        room = chart[r][c]
+
+        if (r == 0 or r == h - 1 or c == 0 or c == w - 1) and (r, c) != start:
+            exits.add((r, c))
+
+        for side, cost in edges[room][o].items():
+            rd, cd = side
+            rn, cn = r + rd, c + cd
+            nn = (rn, cn)
+            weight += cost
+
+            if nn not in best_move or best_move[nn] >= weight:
+                parent[nn] = (r, c, o, side)
+                heapq.heappush(q, (weight, nn, dir_inv[o]))
+
+    def rebuild(node):
+        path = []
+        while node is not None:
+            path.append(node)
+            node = parent[node]
+        return path[::-1]
+
+    return
 
 
+# def comp_edges_r(data, edges_m):
+#     w = len(data["T"]["r"][0])
+#     h = len(data["T"]["r"])
+
+#     edges = {}
+#     for room_name, room_data in data.items():
+#         edges[room_name] = {}
+
+#         for c in [0, w-1]:
+#             for r in range(h):
 
 
+#         for r in [0, h-1]:
+#             for c in range(h):
 
 
-def comp_edges_r(data, edges_m):
-    w = len(data["T"]["r"][0])
-    h = len(data["T"]["r"])
-
-    edges = {}
-    for room_name, room_data in data.items():
-        edges[room_name] = {}
-
-        for c in [0, w-1]:
-            for r in range(h):
+#     return edges
 
 
+def weight(steps, pos, w):
+    remain = 0
+    for i, pos in enumerate(pos[::-1]):
+        _, c = pos
+        remain += w**i * (w - 1 - c)
+    return steps + remain
 
 
-        for r in [0, h-1]:
-            for c in range(h):
-
-
-    return edges
+def reached_end(pos, w):
+    return all(c == w - 1 for _, c in pos)
 
 
 def a_search(pos, w, current_loc, move, edges):
@@ -234,9 +226,11 @@ if __name__ == "__main__":
     edges = comp_edges(data)
     current_loc = create_current_loc(data)
     move = create_move(data)
-    edges_r = comp_edges_r(data, edges)
 
-    pprint(edges_r)
+    pprint(edges)
+    # edges_r = comp_edges_r(data, edges)
+
+    # pprint(edges_r)
 
     # pos = [(hm, 0)] * 9
     # pos = tuple(pos)
